@@ -79,10 +79,21 @@ def thousands(ax, axis: str = "y") -> None:
     (ax.yaxis if axis == "y" else ax.xaxis).set_major_formatter(fmt)
 
 
+def panel_title(ax, letter: str, text: str = "") -> None:
+    """Label a panel by putting (a), (b), (c) at the head of its title.
+
+    A bare letter floating above the axes is easy to overlook, and a reader
+    moving between the caption and the artwork has to hunt for it. Carrying the
+    letter into the title line keeps it next to the words that identify the
+    panel. Where a panel has no title of its own, give it a short one.
+    """
+    ax.set_title(f"({letter}) {text}".rstrip(), loc="left",
+                 fontsize=11, fontweight="semibold", pad=8)
+
+
 def panel_label(ax, letter: str, dx: float = -0.08, dy: float = 1.04) -> None:
-    """Place (a), (b), (c) above the axes, outside the plotting area."""
-    ax.text(dx, dy, f"({letter})", transform=ax.transAxes,
-            fontsize=12, fontweight="bold", va="bottom", ha="left")
+    """Deprecated: kept so older scripts do not break. Use panel_title."""
+    panel_title(ax, letter, ax.get_title())
 
 
 def band_axis(ax, labels=None, rotation: int = 0) -> None:

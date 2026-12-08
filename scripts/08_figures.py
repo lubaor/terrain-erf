@@ -51,9 +51,8 @@ def fig_3_2(df):
     fs.band_axis(ax, rotation=45)
     ax.set_xlabel("Elevation difference (ft relative to BFE)")
     ax.set_ylabel("Mean paid loss ($)")
-    ax.set_title("Mean building loss by ERF band")
     fs.thousands(ax)
-    fs.panel_label(ax, "a")
+    fs.panel_title(ax, "a", "Mean building loss by ERF band")
     print("  3.2(a) mean loss by band:",
           ", ".join(f"{b}={v:,.0f}" for b, v in means.items()))
 
@@ -68,10 +67,9 @@ def fig_3_2(df):
             label=f"Below BFE (ERF {chr(0x2264)} 0)")
     ax.set_xlabel("log(1 + loss)")
     ax.set_ylabel("Count of claims")
-    ax.set_title("Log-loss distribution: Above vs. below grade")
     fs.thousands(ax)
     ax.legend(loc="upper left")
-    fs.panel_label(ax, "b")
+    fs.panel_title(ax, "b", "Log-loss distribution: Above vs. below grade")
     print(f"  3.2(b) above BFE n={above.sum():,}, below n={(~above).sum():,}")
 
     # (c) raw relationship with a binned mean
@@ -93,9 +91,8 @@ def fig_3_2(df):
     ax.axvline(0, color=fs.GREY, ls="--", lw=1.2, label="BFE (ERF = 0)")
     ax.set_xlabel("Elevation difference (ft relative to BFE)")
     ax.set_ylabel("log(1 + building loss)")
-    ax.set_title("ERF vs. log(1 + loss) with trend")
     ax.legend(loc="lower left")
-    fs.panel_label(ax, "c")
+    fs.panel_title(ax, "c", "ERF vs. log(1 + loss) with trend")
 
     fig.tight_layout()
     return fs.finish(fig, OUT / "Fig-3-2-raw-relationship-erf-and-flood-loss.png")
@@ -239,7 +236,7 @@ def fig_7_1(df):
     ax.set_xlabel("ERF band (ft above BFE)")
     ax.set_ylabel("Share flagged as an elevated building")
     ax.legend(loc="upper center")
-    fs.panel_label(ax, "a")
+    fs.panel_title(ax, "a", "Elevated share by band")
 
     ax = axes[1]
     sub = m.dropna(subset=["elev"])
@@ -259,7 +256,7 @@ def fig_7_1(df):
     ax.set_ylabel("Mean paid building loss ($)")
     fs.thousands(ax)
     ax.legend(loc="upper right")
-    fs.panel_label(ax, "b")
+    fs.panel_title(ax, "b", "Mean loss by band and elevated status")
     print(f"  7.1 deepest band share {share.iloc[0]:.3f} (paper 0.797); "
           f"near-BFE {share.loc['-2to0']:.3f} (paper 0.107)")
     fig.tight_layout()
@@ -336,14 +333,14 @@ def fig_7_3(df):
     fs.thousands(ax)
     ax.legend(loc="lower left")
     ax.grid(axis="y")
-    fs.panel_label(ax, "a")
+    fs.panel_title(ax, "a", "Partial dependence across 10 model fits")
 
     ax = axes[1]
     ax.bar(grid, counts, width=0.85, color=fs.GREY)
     ax.set_xlabel("Elevation difference (ft relative to BFE)")
     ax.set_ylabel("Claim count")
     fs.thousands(ax)
-    fs.panel_label(ax, "b")
+    fs.panel_title(ax, "b", "Claim count by elevation difference")
     peak = grid[C.mean(axis=0).argmax()]
     print(f"  7.3 mean-curve peak at ERF={peak:+.0f} (paper: exactly 0 ft in 10 of 10)")
     fig.tight_layout()
@@ -383,7 +380,7 @@ def fig_8_1(df):
     fs.thousands(ax)
     ax.set_ylim(0, counts.max() * 1.35)          # headroom so nothing is cut off
     ax.grid(axis="y")
-    fs.panel_label(ax, "a")
+    fs.panel_title(ax, "a", "Claim count by loss year")
 
     ax = axes[1]
     ax.plot(means.index, means.to_numpy(), "o-", color=fs.BLUE, lw=1.8, ms=4,
@@ -393,7 +390,7 @@ def fig_8_1(df):
     fs.thousands(ax)
     ax.legend(loc="upper left")
     ax.grid(axis="y")
-    fs.panel_label(ax, "b")
+    fs.panel_title(ax, "b", "Mean paid loss by loss year")
 
     print(f"  8.1 peak year {counts.idxmax()} with {counts.max():,} claims "
           f"({100*counts.max()/len(df):.1f}% of the book)")
