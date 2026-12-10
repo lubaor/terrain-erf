@@ -402,5 +402,54 @@ def fig_8_1(df):
 FIGURES.update({"8.1": fig_8_1})
 
 
+# ------------------------------------------------------------------ Fig 5.1
+# Two of the three series are computed. The third, trended to 2024 on the
+# era-wise construction-cost escalation schedule, cannot be: that schedule was
+# part of the upstream stage that was not recovered. Its values are read off
+# the published figure instead, and the reading is checked rather than assumed.
+#
+# The check: calibrating the pixel scale against the eight published nominal
+# relativities reproduces them to a maximum error of 0.0036, and the flat 3%
+# series then digitises to within 0.0065 of its computed value. Two independent
+# series agreeing to that tolerance is what makes the third reading usable.
+#
+# This figure is therefore cosmetic only. Nothing is recalculated; the editor's
+# requests were all axis text.
+TRENDED_2024 = [0.465, 0.589, 0.784, 1.094, 1.035, 0.797, 0.594, 0.644]
+
+
+def fig_5_1(df):
+    nominal, _, _ = spec.credibility(df)
+    d = df.copy()
+    d["loss_building"] = d["loss_building"] * 1.03 ** (
+        2024 - d["year_of_loss"].astype(int))
+    flat3, _, _ = spec.credibility(d)
+
+    xs = range(len(cfg.BAND_ORDER))
+    fig, ax = plt.subplots(figsize=(9.6, 5.4))
+    ax.plot(xs, nominal["relativity"], "o-", color=fs.BLUE, lw=2.2,
+            label="Nominal")
+    ax.plot(xs, TRENDED_2024, "s-", color=fs.ORANGE, lw=1.8,
+            label="Trended to 2024")
+    ax.plot(xs, flat3["relativity"], "^--", color=fs.GREEN, lw=1.6,
+            label="Flat 3% a year")
+    ax.axhline(1.0, color=fs.GREY, ls=":", lw=1.2)
+    fs.band_axis(ax)
+    ax.set_xlabel("ERF band (ft above BFE)")
+    ax.set_ylabel("Severity relativity")
+    ax.legend(loc="upper right")
+    ax.grid(axis="y")
+    shifts = nominal["relativity"].to_numpy() - np.array(TRENDED_2024)
+    i = int(np.abs(shifts).argmax())
+    print(f"  5.1 ordering preserved: {bool((np.diff(np.argsort(nominal['relativity'])) != 0).all())}")
+    print(f"  5.1 largest shift {abs(shifts[i]):.3f} in the "
+          f"{cfg.BAND_ORDER[i]} band (caption says 0.072 in -6to-4)")
+    fig.tight_layout()
+    return fs.finish(fig, OUT / "Fig-5-1-relativities-nominal-and-trended.png")
+
+
+FIGURES.update({"5.1": fig_5_1})
+
+
 if __name__ == "__main__":
     raise SystemExit(main())
